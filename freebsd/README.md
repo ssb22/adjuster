@@ -30,3 +30,6 @@ duscussion on [issue 298094](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=2
 Update to version 3.25 aka 3.250 with annogen 3.43 [committed](https://cgit.freebsd.org/ports/commit/?id=a205e4a71a0739d64baddf2b65e9334eba6d59e2)
 (also [to 2026Q3](https://cgit.freebsd.org/ports/commit/?id=18359cd460da5a7ce405b6d95df48e0ff9542952) as it's security-related),
 discussion on [issue 298818](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=298818)
+
+Update to version 3.251 [committed](https://cgit.freebsd.org/ports/commit/?id=8f8f9b0db16f843181b2137ae0c76f6758db3c73),
+discussion on [issue 300429](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=300429)
