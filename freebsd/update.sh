@@ -22,13 +22,13 @@ echo "updating Makefile to actual current version"
 echo "PORTNAME=		adjuster" > m
 echo "DISTVERSIONPREFIX=	v" >> m
 export Tags=$(
-    (git describe --tags ||
-         echo trying unshallow clone 1>&2 &&
-         git fetch --unshallow >/dev/null &&
-         git describe --tags
-    ) | sed -e s/v//)
-echo "DISTVERSION=		$(echo "$Tags"|sed -e 's/-.*//')" >> m
-if echo "$Tags"|grep '\-' >/dev/null; then echo "DISTVERSIONSUFFIX=	$(echo "$Tags"|sed -e 's/.*-/-/')" >> m; echo "GH_TAGNAME=		v$(echo "$Tags"|sed -e 's/.*-//')" >> m; fi # else we're at a version point without extra commits
+    (if ! git describe --tags; then
+         echo trying unshallow clone 1>&2
+         git fetch --unshallow >/dev/null
+         git describe --tags; fi
+    ) | sed s/v//)
+echo "DISTVERSION=		$(echo "$Tags"|sed 's/-.*//')" >> m
+if echo "$Tags"|grep '\-' >/dev/null; then echo "DISTVERSIONSUFFIX=	$(echo "$Tags"|sed 's/.*-/-/')" >> m; echo "GH_TAGNAME=		$(git rev-parse HEAD)" >> m; fi # else we're at a version point without extra commits
 grep -v ^DIST < Makefile | grep -v ^PORTNAME | grep -v ^GH_TAGNAME >> m
 mv m Makefile
 
@@ -60,8 +60,8 @@ else
     ssh freebsd "grep DEVELOPER=yes /etc/make.conf 2>/dev/null || echo 'DEVELOPER=yes' >> /etc/make.conf"
     ssh freebsd "if ! [ -e .gitconfig ]; then git config --global user.name 'Silas S. Brown'; git config --global user.email ssb22$(echo @)cam.ac.uk ; git config --global pull.rebase false ; fi"
 OldV=$(ssh freebsd "grep -m1 '^DISTVERSION=' /usr/ports/www/adjuster/Makefile | cut -wf2")
-NewV=$(grep -m1 '^DISTVERSION=' Makefile | sed -e $'s/.*\t//') # no cut -w on MacOS 10.7
-[ "$(ssh freebsd pkg version -t "$NewV" "$OldV")" != "<" ] || { set +x;echo;echo "ERROR: FreeBSD will interpret DISTVERSION $NewV as being before old version $OldV, try git tag v$(echo $NewV|sed -e 's/-.*//')0 and git push --tags?"; exit 1; }
+NewV=$(grep -m1 '^DISTVERSION=' Makefile | sed $'s/.*\t//') # no cut -w on MacOS 10.7
+[ "$(ssh freebsd pkg version -t "$NewV" "$OldV")" != "<" ] || { set +x;echo;echo "ERROR: FreeBSD will interpret DISTVERSION $NewV as being before old version $OldV, try git tag v$(echo $NewV|sed 's/-.*//')0 and git push --tags?"; exit 1; }
 scp Makefile pkg-descr freebsd:/usr/ports/www/adjuster/
 ssh freebsd 'cd /usr/ports/www/adjuster/ && rm -rf work distinfo && make makesum && rm -rf work && portlint -A && (make deinstall || true) && make install && rm -rf work && git add * && git commit * -m "www/adjuster '"$(grep -m 1 '^"Web' ../adjuster.py|cut -d ' ' -f3)"'"'
 ssh freebsd git -C /usr/ports format-patch --stdout -1 > adjuster.mbox
